@@ -89,3 +89,9 @@ node software/cli.cjs legacy Sample02 FixtureA Rev1 mating pass1.json pass2.json
 ```
 
 The old decoder first checks each pulse pattern and each separate sweep. Any unresolved legacy row blocks conversion. Original pass files remain the evidence. Converted rows are marked demo or import. Do not mix the old eight-input arrangement with the new 16-input board protocol.
+
+## Version 0.5 donor checks
+
+A second measured scan can also be loaded as a scan-only LT-SHEET in **Load reference**. A sheet with its own reference is not accepted there. Each donor lead must have a separately recorded, known terminal identity. A fixture label such as A007 only identifies a channel until that relationship is established. A measurement cannot invent an original plug position.
+
+When a structurally valid reference is incompatible, the dialog groups missing and extra contact IDs, plan mismatches, unstable paths, no responses and unseen reference leads. Export **Reference issues** for follow-up. The current review is unchanged on failure. An idle fault takes precedence over unreliable individual readings. Malformed files receive a format error first. No subset of a failed reference is silently accepted. Correct the source through independent checks or repeat the acquisition.

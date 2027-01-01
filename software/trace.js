@@ -1,4 +1,4 @@
-/* LoomTrace 0.4 | Pure LT3 measurement analysis. No pinout database. */
+/* LoomTrace 0.5 | Pure LT3 measurement analysis. No pinout database. */
 'use strict';
 const LT = (() => {
   const check = (v,t) => { if(!v) throw Error(t); };
@@ -133,16 +133,42 @@ const LT = (() => {
     for(const g of groups.values())g.contacts.sort();
     return {readings,nets:[...groups.values()],unused:[]};
   }
+  // A reference must account for the entire planned sample. Inventory
+  // diagnostics never grant permission to compare a subset implicitly.
+  function inspectReference(c,ref){
+    validate(c);
+    check(ref&&typeof ref==='object','Choose a measured reference or a reviewed document.');
+    const other=ref.format==='LT-MAP'?documented(ref):assess(ref);
+    const issues=[];
+    const add=(issue,items,action)=>issues.push({issue,items,action});
+    if(c.id===ref.id)add('Same specimen',[c.id],'Supply a separately identified reference.');
+    if((c.source==='demo')!==(ref.source==='demo'))add('Source differs',[c.source,ref.source],'Do not mix simulated and measured records.');
+    for(const k of ['spec','revision','view']){
+      if(c[k]!==ref[k])add('Reference '+k+' differs',[c[k],ref[k]],'Confirm the actual design, revision and connector view.');
+    }
+    const wanted=new Set(c.contacts),actual=new Set(ref.contacts);
+    const missing=c.contacts.filter(b=>!actual.has(b)),extra=ref.contacts.filter(b=>!wanted.has(b));
+    if(missing.length)add('Missing contacts',missing,'Check the contact plan and acquire missing reference data.');
+    if(extra.length)add('Extra contacts',extra,'Confirm the scope. Do not trim the record to force a match.');
+    if(c.leads.length!==ref.leads.length)add('Lead count differs',[c.leads.length,ref.leads.length],'Check both inventories.');
+    if(ref.idleClear===false)add('Idle fault',['ALL'],'Reject this reference and investigate active inputs at rest.');
+    else{
+      for(const n of other.nets)if(n.reason)add(n.reason,n.contacts,advice[n.reason]||'Repeat this group on the reference.');
+      if(other.unused.length)add('Unseen reference leads',other.unused,'Check the reference fixture and every planned lead.');
+    }
+    return {ok:!issues.length,issues,other};
+  }
   function report(c,ref=null){
-    check(ref===null || (ref&&typeof ref==='object'),'Invalid reference object.');
-    const data=assess(c),other=ref?(ref.format==='LT-MAP'?documented(ref):assess(ref)):null;
-    if(ref){
-      check(c.id!==ref.id,'Select a separately identified reference.');
-      check((c.source==='demo')===(ref.source==='demo'),'Simulation and measured data cannot be mixed.');
-      for (const key of ['spec','revision','view'])check(c[key]===ref[key],'Reference '+key+' differs.');
-      check(signature(c.contacts)===signature(ref.contacts),'Contact inventories differ. Use a common, explicitly scoped plan.');
-      check(c.leads.length===ref.leads.length,'Lead inventories differ in size.');
-      check(other.unused.length===0&&other.nets.every(n=>!n.reason),'Reference incomplete or ambiguous. No comparison made.');
+    const data=assess(c);
+    let other=null;
+    if(ref!==null){
+      const f=inspectReference(c,ref);
+      if(!f.ok){
+        const error=new Error(f.issues.map(t=>t.issue+' ('+t.items.slice(0,5).join(', ')+(t.items.length>5?' …':'')+')').join(' · ')+'. Reference rejected.');
+        error.issues=f.issues;
+        throw error;
+      }
+      other=f.other;
     }
     const anchors=new Map(other?.readings.map(r=>[r.b,r])||[]);
     for(const r of data.readings){
@@ -165,7 +191,7 @@ const LT = (() => {
   }
   function csv(d){
     const head=['scan','source','spec','revision','view','reference','ref_source','contact','raw_hits_by_pass','decision','lead','ref_lead','net_contacts','ohms','uncertainty','max_ohms','method','instrument','rule','meter_result','ref_document','reviewer','audit_record','audit_expected_lead'];
-    const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';
+    const quote=v=>'"'+String(v??'').split('"').join('""')+'"';
     return [head,...d.readings.map(r=>{
       const m=r.meter,c=d.scan;
       return [c.id,c.source,c.spec,c.revision,c.view,d.ref?.id,d.ref?.source,r.b,r.passes.map(p=>p.join('+')||'none').join(' / '),
@@ -253,6 +279,6 @@ const LT = (() => {
      ...queue(d).map(t=>[c.source,c.id,c.spec,c.revision,c.view,d.ref?.id||'',t.group,t.issue,t.action])];
     return rows.map(a=>a.map(x=>'"'+x+'"').join(',')).join('\r\n')+'\r\n';
   }
-  return {assess,report,validate,scenario,csv,randomOrder,legacy,withAudit,valid,queue,queueCSV};
+  return {assess,inspectReference,report,validate,scenario,csv,randomOrder,legacy,withAudit,valid,queue,queueCSV};
 })();
 if(typeof module!=='undefined')module.exports=LT;

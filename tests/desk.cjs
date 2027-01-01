@@ -39,7 +39,7 @@ async function upload(name,isref=false,ok=true){
  await ids.read.onclick();a.equal(ids.status.textContent,'Audit conflict');a(ids.auditBtn.hidden);
  a(ids.auditSummary.textContent.includes('1 of 8'));a(ids.refTitle.textContent.includes('FICTIONAL'));
  ids.save.onclick();a.equal(JSON.parse(await blob.text()).audit.record,'Demo-spot-check');
- ids.refBtn.onclick();await upload('reference-86',true);a(ids.error.textContent.includes('differs'));
+ ids.refBtn.onclick();await upload('reference-86',true);a(ids.gapText.innerHTML.includes('differs'));a(!ids.gaps.hidden);ids.gapCsv.onclick();a((await blob.text()).includes('Extra contacts'));
  ids.cancel.onclick();ids.reset.onclick();a(!ids.controls.hidden);
  console.log('Offline bundle logic: demo, holds, search controls, 513 contacts, diagram, CSV, print data, check attachment, save, document and rejection checks passed (DOM stubs only).');
  ids.example.onclick();a.equal(n(),8);a.equal(ids.contact.textContent,'B002');a.equal(ids.status.textContent,'Candidate');
@@ -57,5 +57,13 @@ async function upload(name,isref=false,ok=true){
  ids.sheetFile.files=[new Blob([sheet])];await ids.sheetApply.onclick();a.equal(ids.source.textContent,'Simulated');
  ids.auditBtn.onclick();a(!ids.useCheck.hidden);ids.useCheck.onclick();ids.checked.checked=true;await ids.read.onclick();
  a.equal(ids.status.textContent,'Audit conflict');ids.filter.value='held';ids.filter.onchange();a.equal(n(),4);
+ ids.example.onclick();ids.refBtn.onclick();ids.refBtn.onclick();
+ ids.paste.value=sheet.split('reference,')[0].replace('Training-8','Donor-A')+'END';ids.checked.checked=true;await ids.read.onclick();
+ a(!ids.gaps.hidden);a(ids.gapText.innerHTML.includes('B003'));a(ids.gapText.innerHTML.includes('B004'));a(ids.gapText.innerHTML.includes('A005'));
+ a.equal(ids.refTitle.textContent,'No reference loaded');
+ ids.paste.value=ids.paste.value.replace('B003,-,-,-','B003,A005,A005,A005').replace('B004,A006,-,A006','B004,A006,A006,A006');
+ ids.paste.oninput();a(ids.gaps.hidden);ids.checked.checked=true;await ids.read.onclick();
+ a(!ids.open.open);a(ids.refTitle.textContent.includes('Donor-A'));
+ console.log('Donor sheet: gaps identified, comparison withheld, issue export and independently complete replacement accepted.');
  console.log('Offline bundle: worksheet dialog, file and pasted cells, rechecks, empty search, confirmation and save/reopen decisions passed with DOM stubs.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

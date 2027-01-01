@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';script-src 'unsafe-inline'; img-src data:; base-uri 'none';form-action 'none'">
-<title>LoomTrace • Workshop 0.4</title>
+<title>LoomTrace • Workshop 0.5</title>
 <style>
 :root{--ink:#182a2b;--sub:#566666;--bg:#f1f4f1;--line:#d9e1dd;--orange:#f66b2e;--good:#08775f;--bad:#aa3d1e;--mono:ui-monospace,'Liberation Mono',monospace}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.48 'Inter',Arial,sans-serif}button,input,select,textarea{font:inherit;color:inherit}button,input,select{background:white;padding:8px 13px;font-size:13px;border:1px solid #cbd5d2;border-radius:8px;min-height:37px}select,button{font-weight:600;cursor:pointer}button:hover{background:#e6efeb}button:disabled{opacity:.4;cursor:default}button.dark{background:var(--ink);color:white;border-color:var(--ink)}button.dark:hover{background:#345051}button.flat{background:none;border-color:transparent}button.flat:hover{background:#d8e2de}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #fa8450;outline-offset:2px}
@@ -21,10 +21,14 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,36px);line-height:1.18;letter-sp
 #sheet input[type=checkbox]{flex-shrink:0}#runid,.summary>div,#reason{overflow-wrap:anywhere;min-width:0}#runid{max-width:100%}
 #plot svg{height:auto}#sheet label{cursor:pointer}#example{background:#e1f5ed;color:#145947;border-color:#b4ded0}
 @media(max-width:600px){.bar .tools{gap:5px}.bar .page{display:block}.brand{margin-bottom:9px}.bar button{padding:5px 7px}dialog{padding:16px}#strip button{min-height:20px}.logfoot{flex-wrap:wrap}#sheet .tools{gap:4px}}
+#gaps{margin:0 0 15px}#gapText{font-size:13px;overflow-wrap:anywhere;max-height:215px;overflow:auto;margin-bottom:8px}
+#gapText p{padding:9px 12px;border-left:3px solid #ee743e;background:#fff4ec;color:#723819}
+#gapText small{display:block;color:#5d4436;font-size:12px;margin-top:4px}
+.err{overflow-wrap:anywhere}
 </style></head>
 <body>
 <header class="bar"><div class="page bt">
-<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#f56528"/><path d="M5 11H9C18 11 18 25 27 25H31M5 25H9C18 25 18 11 27 11H31" fill="none" stroke="white" stroke-width="3"/></svg>LoomTrace <span class="pill muted">0.4</span></div>
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#f56528"/><path d="M5 11H9C18 11 18 25 27 25H31M5 25H9C18 25 18 11 27 11H31" fill="none" stroke="white" stroke-width="3"/></svg>LoomTrace <span class="pill muted">0.5</span></div>
 <div class="tools"><button class="flat" id="guide">Guide</button><button id="example" title="Load a fictional eight-contact worksheet">Try 8 wires</button><button id="sheetBtn">Import sheet</button><button id="load">Open scan</button><button id="save" title="Save the scan and its separate check without the reference">Save scan ↓</button><button id="csv" class="dark">Export CSV ↓</button></div>
 </div></header>
 <main class="page"><div class="bt intro"><div><div class="row"><h1>Harness review</h1><span id="source" class="pill"></span></div><p id="caption"></p></div>
@@ -58,10 +62,11 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,36px);line-height:1.18;letter-sp
 <details><summary>What the hardware does</summary><p>The optional Pico board listens for a single passive probe on scrap jumpers. It has no precision resistance channel. Resistance data comes from a separate instrument. Reflections require separate TDR equipment. No factory cavity assignments are included.</p></details>
 <p class="notice">A consistent label swap, untested branch, wrong reference or fault between observations may escape detection. Never use these results to repin or power a car.</p></dialog>
 <dialog id="open"><div class="bt"><h2 id="openTitle"></h2><button id="cancel">Cancel</button></div><p id="instructions"></p>
-<button id="useCheck" hidden>Fill sample check · B002 should reach A008</button><input type="file" accept=".json,application/json" id="file" aria-label="Choose LoomTrace JSON file">
-<textarea id="paste" aria-label="Paste LT3 JSON" placeholder="Or paste one LoomTrace JSON object here" maxlength="4000000"></textarea>
+<button id="useCheck" hidden>Fill sample check · B002 should reach A008</button><input type="file" accept=".json,application/json" id="file" aria-label="Choose a LoomTrace file">
+<textarea id="paste" aria-label="Paste a LoomTrace record" placeholder="Or paste one LoomTrace JSON object here" maxlength="4000000"></textarea>
 <label id="review"><input type="checkbox" id="checked"><span id="confirmText"></span></label>
-<div id="error" role="alert" class="err"></div><button id="read" class="dark">Read capture</button></dialog>
+<div id="error" role="alert" class="err"></div>
+<div id="gaps" hidden><div id="gapText"></div><button id="gapCsv">Reference issues ↓</button></div><button id="read" class="dark">Read capture</button></dialog>
 <dialog id="sheet">
 <div class="bt"><h2>Import a worksheet</h2><button id="sheetCancel">Close</button></div>
 <p>Use a LoomTrace CSV or paste cells from a spreadsheet. Download a blank sheet or load the fictional example to see the layout.</p>
@@ -81,7 +86,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,36px);line-height:1.18;letter-sp
 <div id="taskRows"></div><button class="dark" id="tasksSave">Export rechecks ↓</button></dialog>
 <section id="allprint"></section>
 <script>
-/* LoomTrace 0.4 | Pure LT3 measurement analysis. No pinout database. */
+/* LoomTrace 0.5 | Pure LT3 measurement analysis. No pinout database. */
 'use strict';
 const LT = (() => {
   const check = (v,t) => { if(!v) throw Error(t); };
@@ -216,16 +221,42 @@ const LT = (() => {
     for(const g of groups.values())g.contacts.sort();
     return {readings,nets:[...groups.values()],unused:[]};
   }
+  // A reference must account for the entire planned sample. Inventory
+  // diagnostics never grant permission to compare a subset implicitly.
+  function inspectReference(c,ref){
+    validate(c);
+    check(ref&&typeof ref==='object','Choose a measured reference or a reviewed document.');
+    const other=ref.format==='LT-MAP'?documented(ref):assess(ref);
+    const issues=[];
+    const add=(issue,items,action)=>issues.push({issue,items,action});
+    if(c.id===ref.id)add('Same specimen',[c.id],'Supply a separately identified reference.');
+    if((c.source==='demo')!==(ref.source==='demo'))add('Source differs',[c.source,ref.source],'Do not mix simulated and measured records.');
+    for(const k of ['spec','revision','view']){
+      if(c[k]!==ref[k])add('Reference '+k+' differs',[c[k],ref[k]],'Confirm the actual design, revision and connector view.');
+    }
+    const wanted=new Set(c.contacts),actual=new Set(ref.contacts);
+    const missing=c.contacts.filter(b=>!actual.has(b)),extra=ref.contacts.filter(b=>!wanted.has(b));
+    if(missing.length)add('Missing contacts',missing,'Check the contact plan and acquire missing reference data.');
+    if(extra.length)add('Extra contacts',extra,'Confirm the scope. Do not trim the record to force a match.');
+    if(c.leads.length!==ref.leads.length)add('Lead count differs',[c.leads.length,ref.leads.length],'Check both inventories.');
+    if(ref.idleClear===false)add('Idle fault',['ALL'],'Reject this reference and investigate active inputs at rest.');
+    else{
+      for(const n of other.nets)if(n.reason)add(n.reason,n.contacts,advice[n.reason]||'Repeat this group on the reference.');
+      if(other.unused.length)add('Unseen reference leads',other.unused,'Check the reference fixture and every planned lead.');
+    }
+    return {ok:!issues.length,issues,other};
+  }
   function report(c,ref=null){
-    check(ref===null || (ref&&typeof ref==='object'),'Invalid reference object.');
-    const data=assess(c),other=ref?(ref.format==='LT-MAP'?documented(ref):assess(ref)):null;
-    if(ref){
-      check(c.id!==ref.id,'Select a separately identified reference.');
-      check((c.source==='demo')===(ref.source==='demo'),'Simulation and measured data cannot be mixed.');
-      for (const key of ['spec','revision','view'])check(c[key]===ref[key],'Reference '+key+' differs.');
-      check(signature(c.contacts)===signature(ref.contacts),'Contact inventories differ. Use a common, explicitly scoped plan.');
-      check(c.leads.length===ref.leads.length,'Lead inventories differ in size.');
-      check(other.unused.length===0&&other.nets.every(n=>!n.reason),'Reference incomplete or ambiguous. No comparison made.');
+    const data=assess(c);
+    let other=null;
+    if(ref!==null){
+      const f=inspectReference(c,ref);
+      if(!f.ok){
+        const error=new Error(f.issues.map(t=>t.issue+' ('+t.items.slice(0,5).join(', ')+(t.items.length>5?' …':'')+')').join(' · ')+'. Reference rejected.');
+        error.issues=f.issues;
+        throw error;
+      }
+      other=f.other;
     }
     const anchors=new Map(other?.readings.map(r=>[r.b,r])||[]);
     for(const r of data.readings){
@@ -248,7 +279,7 @@ const LT = (() => {
   }
   function csv(d){
     const head=['scan','source','spec','revision','view','reference','ref_source','contact','raw_hits_by_pass','decision','lead','ref_lead','net_contacts','ohms','uncertainty','max_ohms','method','instrument','rule','meter_result','ref_document','reviewer','audit_record','audit_expected_lead'];
-    const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';
+    const quote=v=>'"'+String(v??'').split('"').join('""')+'"';
     return [head,...d.readings.map(r=>{
       const m=r.meter,c=d.scan;
       return [c.id,c.source,c.spec,c.revision,c.view,d.ref?.id,d.ref?.source,r.b,r.passes.map(p=>p.join('+')||'none').join(' / '),
@@ -336,7 +367,7 @@ const LT = (() => {
      ...queue(d).map(t=>[c.source,c.id,c.spec,c.revision,c.view,d.ref?.id||'',t.group,t.issue,t.action])];
     return rows.map(a=>a.map(x=>'"'+x+'"').join(',')).join('\r\n')+'\r\n';
   }
-  return {assess,report,validate,scenario,csv,randomOrder,legacy,withAudit,valid,queue,queueCSV};
+  return {assess,inspectReference,report,validate,scenario,csv,randomOrder,legacy,withAudit,valid,queue,queueCSV};
 })();
 if(typeof module!=='undefined')module.exports=LT;
 
@@ -360,10 +391,10 @@ const Sheets = ((engine)=>{
        requireData(!v.includes('"')||/^"[^"]*"$/.test(v),line(index+1,'Check the quoting or delimiter.'));
        return v.startsWith('"')?v.slice(1,-1):v;
      });
-     while(a.length&&a.at(-1)==='')a.pop();
+     while(a.length&&a[a.length-1]==='')a.pop();
      return a;
    });
-   while(rows.length&&!rows.at(-1).length)rows.pop();
+   while(rows.length&&!rows[rows.length-1].length)rows.pop();
    let pos=0;
    function take(name,len){
      const row=rows[pos++];
@@ -565,11 +596,26 @@ function printable(){
  const d=report,c=d.scan;
  $('allprint').innerHTML='<h2>LoomTrace / '+c.source+' / '+c.id+'</h2><p>'+c.spec+' · Revision '+c.revision+' · '+c.view+' · '+c.runs.length+' passes · Reference '+(d.ref?.id||'none')+' · Recheck items '+LT.queue(d).length+' · Check '+(c.audit?c.audit.record+' ('+c.audit.pairs.length+' contacts)':'none')+'</p><p>Provisional observations only. Review every assignment independently. Unseen leads: '+(d.unused.join(', ')||'none')+'</p><table><thead><tr><th>Contact</th><th>Lead</th><th>Reference</th><th>Decision</th><th>Passes</th><th>Ω ± u / max</th></tr></thead><tbody>'+d.readings.map(r=>'<tr><td>'+r.b+'</td><td>'+(r.a||'—')+'</td><td>'+(r.ref||'—')+'</td><td>'+r.status+'</td><td>'+r.passes.map(p=>p.join('+')||'none').join(' / ')+'</td><td>'+(r.meter?r.meter.value+' ± '+r.meter.u+' / '+r.meter.max:'—')+'</td></tr>').join('')+'</tbody></table><h3>Rechecks</h3>'+LT.queue(d).map(t=>'<p><b>'+t.group+' · '+t.issue+'</b> '+t.action+'</p>').join('');
 }
+let gapData='';
+function clearGaps(){
+ gapData='';$('gaps').hidden=true;$('error').textContent='';$('gapText').innerHTML='';
+}
+function showGaps(issues,ref){
+ $('error').textContent='Reference rejected. Your current review has not changed.';
+ $('gaps').hidden=false;
+ $('gapText').innerHTML=issues.map(t=>'<p><b>'+t.issue+'</b> · '+t.items.join(', ')+'<small>'+t.action+'</small></p>').join('');
+ const rows=[['scan','reference','issue','details','action'],...issues.map(t=>[report.scan.id,ref.id,t.issue,t.items.join('|'),t.action])];
+ gapData=rows.map(r=>r.map(x=>'"'+x+'"').join(',')).join('\r\n')+'\r\n';
+}
+$('gapCsv').onclick=()=>{if(gapData)download('csv',gapData,'LoomTrace-reference-issues.csv');};
 function openFile(mode){
+ clearGaps();
  fileMode=mode;
  const isRef=mode==='ref',audit=mode==='audit';
+ $('file').accept=isRef?'.json,.csv,.tsv,.txt':'.json,application/json';
+ $('paste').placeholder=isRef?'Paste LT3, LT-MAP or a scan-only LT-SHEET here':'Or paste one LoomTrace JSON object here';
  $('openTitle').textContent=isRef?'Compare reference':'Open a scan';
- $('instructions').textContent=isRef?'Select a separate, complete LT3 capture or LT-MAP document. A mismatch blocks comparison.':'Use an LT3 file from the kit. This replaces the current view without changing the file.';
+ $('instructions').textContent=isRef?'Use an LT3 capture, an LT-MAP document or a scan-only LT-SHEET from the donor. A lead on the donor must identify a known terminal. Check the physical labels independently.':'Use an LT3 file from the kit. This replaces the current view without changing the file.';
  if(mode==='scan')$('instructions').textContent='Choose an LT3 scan or a saved LT-REVIEW file. A review includes its reference. Check that the labels, orientation and reference still apply.';
  $('confirmText').textContent='I checked the common contact labels, connector view and sample compatibility.';
  $('read').textContent='Read file';
@@ -577,8 +623,7 @@ function openFile(mode){
  if(audit){
    $('openTitle').textContent='Attach a separate check';
    $('instructions').textContent='Select an LT-AUDIT record for '+report.scan.id+'. Each pair must come from a separate physical check. Conflicts hold assignments. Save a copy to keep this check.';
-   if(mode==='scan')$('instructions').textContent='Choose an LT3 scan or a saved LT-REVIEW file. A review includes its reference. Check that the labels, orientation and reference still apply.';
- $('confirmText').textContent='I checked the specimen and used an independent record. Simulated checks are for demo data only.';
+   $('confirmText').textContent='I checked the specimen and used an independent record. Simulated checks are for demo data only.';
    $('read').textContent='Check pairs';
  }
  $('file').value='';$('paste').value='';$('review').hidden=mode==='scan';$('checked').checked=false;$('error').textContent='';$('open').showModal();
@@ -598,13 +643,19 @@ $('refBtn').onclick=()=>{
  if(!report.ref&&live){openFile("ref");return;}
  report=LT.report(report.scan,report.ref?null:original);render();
 };
-$('cancel').onclick=()=>$('open').close();$('file').onchange=()=>{$('checked').checked=false;$('paste').value='';};$('paste').oninput=()=>{$('checked').checked=false;$('file').value='';};
+$('cancel').onclick=()=>$('open').close();$('file').onchange=()=>{clearGaps();$('checked').checked=false;$('paste').value='';};$('paste').oninput=()=>{clearGaps();$('checked').checked=false;$('file').value='';};
 $('read').onclick=async()=>{
  const mode=fileMode,isRef=mode==='ref';
- $('read').disabled=true;
+ $('read').disabled=true;clearGaps();
+ let v;
  try{
    const file=$('file').files[0];if(file&&file.size>4000000)throw Error('Capture exceeds 4 MB.');
-   const v=JSON.parse(file?await file.text():$('paste').value);
+   const raw=file?await file.text():$('paste').value;
+   if(isRef&&raw.replace(/^\uFEFF/,'').match(/^"?LT-SHEET"?(,|\t)/)){
+      const donor=Sheets.parse(raw);
+      if(donor.ref)throw Error('Use a donor measurement sheet without an attached reference.');
+      v=donor.scan;
+   }else v=JSON.parse(raw);
    if(!$('open').open||mode!==fileMode||file!==$('file').files[0])return;
    if(!v||typeof v!=='object')throw Error('Choose a valid LoomTrace JSON object.');
    if(mode!=='scan'&&!$('checked').checked)throw Error('Confirm the separate record first.');
@@ -619,7 +670,10 @@ $('read').onclick=async()=>{
    }
    const next=mode==='audit'?LT.report(LT.withAudit(report.scan,v),report.ref):isRef?LT.report(report.scan,v):LT.report(v);
    report=next;live=true;selected=mode==='audit'?Math.max(0,next.readings.findIndex(r=>r.status==='Audit conflict')):0;$('open').close();render();
- }catch(e){$('error').textContent=e instanceof SyntaxError?'Choose a valid JSON file or paste the whole object.':e.message;}
+ }catch(e){
+   if(isRef&&e.issues&&v&&v.format)showGaps(e.issues,v);
+   else $('error').textContent=e instanceof SyntaxError?'Choose a valid LoomTrace file or paste the whole record.':e.message;
+ }
  finally{$('read').disabled=false;}
 };
 function showReading(i){

@@ -16,10 +16,10 @@ const Sheets = ((engine)=>{
        requireData(!v.includes('"')||/^"[^"]*"$/.test(v),line(index+1,'Check the quoting or delimiter.'));
        return v.startsWith('"')?v.slice(1,-1):v;
      });
-     while(a.length&&a.at(-1)==='')a.pop();
+     while(a.length&&a[a.length-1]==='')a.pop();
      return a;
    });
-   while(rows.length&&!rows.at(-1).length)rows.pop();
+   while(rows.length&&!rows[rows.length-1].length)rows.pop();
    let pos=0;
    function take(name,len){
      const row=rows[pos++];

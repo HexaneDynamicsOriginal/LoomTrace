@@ -120,11 +120,26 @@ function printable(){
  const d=report,c=d.scan;
  $('allprint').innerHTML='<h2>LoomTrace / '+c.source+' / '+c.id+'</h2><p>'+c.spec+' · Revision '+c.revision+' · '+c.view+' · '+c.runs.length+' passes · Reference '+(d.ref?.id||'none')+' · Recheck items '+LT.queue(d).length+' · Check '+(c.audit?c.audit.record+' ('+c.audit.pairs.length+' contacts)':'none')+'</p><p>Provisional observations only. Review every assignment independently. Unseen leads: '+(d.unused.join(', ')||'none')+'</p><table><thead><tr><th>Contact</th><th>Lead</th><th>Reference</th><th>Decision</th><th>Passes</th><th>Ω ± u / max</th></tr></thead><tbody>'+d.readings.map(r=>'<tr><td>'+r.b+'</td><td>'+(r.a||'—')+'</td><td>'+(r.ref||'—')+'</td><td>'+r.status+'</td><td>'+r.passes.map(p=>p.join('+')||'none').join(' / ')+'</td><td>'+(r.meter?r.meter.value+' ± '+r.meter.u+' / '+r.meter.max:'—')+'</td></tr>').join('')+'</tbody></table><h3>Rechecks</h3>'+LT.queue(d).map(t=>'<p><b>'+t.group+' · '+t.issue+'</b> '+t.action+'</p>').join('');
 }
+let gapData='';
+function clearGaps(){
+ gapData='';$('gaps').hidden=true;$('error').textContent='';$('gapText').innerHTML='';
+}
+function showGaps(issues,ref){
+ $('error').textContent='Reference rejected. Your current review has not changed.';
+ $('gaps').hidden=false;
+ $('gapText').innerHTML=issues.map(t=>'<p><b>'+t.issue+'</b> · '+t.items.join(', ')+'<small>'+t.action+'</small></p>').join('');
+ const rows=[['scan','reference','issue','details','action'],...issues.map(t=>[report.scan.id,ref.id,t.issue,t.items.join('|'),t.action])];
+ gapData=rows.map(r=>r.map(x=>'"'+x+'"').join(',')).join('\r\n')+'\r\n';
+}
+$('gapCsv').onclick=()=>{if(gapData)download('csv',gapData,'LoomTrace-reference-issues.csv');};
 function openFile(mode){
+ clearGaps();
  fileMode=mode;
  const isRef=mode==='ref',audit=mode==='audit';
+ $('file').accept=isRef?'.json,.csv,.tsv,.txt':'.json,application/json';
+ $('paste').placeholder=isRef?'Paste LT3, LT-MAP or a scan-only LT-SHEET here':'Or paste one LoomTrace JSON object here';
  $('openTitle').textContent=isRef?'Compare reference':'Open a scan';
- $('instructions').textContent=isRef?'Select a separate, complete LT3 capture or LT-MAP document. A mismatch blocks comparison.':'Use an LT3 file from the kit. This replaces the current view without changing the file.';
+ $('instructions').textContent=isRef?'Use an LT3 capture, an LT-MAP document or a scan-only LT-SHEET from the donor. A lead on the donor must identify a known terminal. Check the physical labels independently.':'Use an LT3 file from the kit. This replaces the current view without changing the file.';
  if(mode==='scan')$('instructions').textContent='Choose an LT3 scan or a saved LT-REVIEW file. A review includes its reference. Check that the labels, orientation and reference still apply.';
  $('confirmText').textContent='I checked the common contact labels, connector view and sample compatibility.';
  $('read').textContent='Read file';
@@ -132,8 +147,7 @@ function openFile(mode){
  if(audit){
    $('openTitle').textContent='Attach a separate check';
    $('instructions').textContent='Select an LT-AUDIT record for '+report.scan.id+'. Each pair must come from a separate physical check. Conflicts hold assignments. Save a copy to keep this check.';
-   if(mode==='scan')$('instructions').textContent='Choose an LT3 scan or a saved LT-REVIEW file. A review includes its reference. Check that the labels, orientation and reference still apply.';
- $('confirmText').textContent='I checked the specimen and used an independent record. Simulated checks are for demo data only.';
+   $('confirmText').textContent='I checked the specimen and used an independent record. Simulated checks are for demo data only.';
    $('read').textContent='Check pairs';
  }
  $('file').value='';$('paste').value='';$('review').hidden=mode==='scan';$('checked').checked=false;$('error').textContent='';$('open').showModal();
@@ -153,13 +167,19 @@ $('refBtn').onclick=()=>{
  if(!report.ref&&live){openFile("ref");return;}
  report=LT.report(report.scan,report.ref?null:original);render();
 };
-$('cancel').onclick=()=>$('open').close();$('file').onchange=()=>{$('checked').checked=false;$('paste').value='';};$('paste').oninput=()=>{$('checked').checked=false;$('file').value='';};
+$('cancel').onclick=()=>$('open').close();$('file').onchange=()=>{clearGaps();$('checked').checked=false;$('paste').value='';};$('paste').oninput=()=>{clearGaps();$('checked').checked=false;$('file').value='';};
 $('read').onclick=async()=>{
  const mode=fileMode,isRef=mode==='ref';
- $('read').disabled=true;
+ $('read').disabled=true;clearGaps();
+ let v;
  try{
    const file=$('file').files[0];if(file&&file.size>4000000)throw Error('Capture exceeds 4 MB.');
-   const v=JSON.parse(file?await file.text():$('paste').value);
+   const raw=file?await file.text():$('paste').value;
+   if(isRef&&raw.replace(/^\uFEFF/,'').match(/^"?LT-SHEET"?(,|\t)/)){
+      const donor=Sheets.parse(raw);
+      if(donor.ref)throw Error('Use a donor measurement sheet without an attached reference.');
+      v=donor.scan;
+   }else v=JSON.parse(raw);
    if(!$('open').open||mode!==fileMode||file!==$('file').files[0])return;
    if(!v||typeof v!=='object')throw Error('Choose a valid LoomTrace JSON object.');
    if(mode!=='scan'&&!$('checked').checked)throw Error('Confirm the separate record first.');
@@ -174,7 +194,10 @@ $('read').onclick=async()=>{
    }
    const next=mode==='audit'?LT.report(LT.withAudit(report.scan,v),report.ref):isRef?LT.report(report.scan,v):LT.report(v);
    report=next;live=true;selected=mode==='audit'?Math.max(0,next.readings.findIndex(r=>r.status==='Audit conflict')):0;$('open').close();render();
- }catch(e){$('error').textContent=e instanceof SyntaxError?'Choose a valid JSON file or paste the whole object.':e.message;}
+ }catch(e){
+   if(isRef&&e.issues&&v&&v.format)showGaps(e.issues,v);
+   else $('error').textContent=e instanceof SyntaxError?'Choose a valid LoomTrace file or paste the whole record.':e.message;
+ }
  finally{$('read').disabled=false;}
 };
 function showReading(i){

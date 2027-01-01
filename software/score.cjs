@@ -3,6 +3,8 @@
 const fs=require('node:fs'),L=require('./trace.js');
 function grade(scan,key){
  const d=L.report(scan);
+ if(key.source!==undefined&&key.source!==(scan.source==='demo'?'demo':'independent'))
+   throw Error('Key source differs from the capture');
  if(key.id!==scan.id||key.format!=='LT-KEY'||!Array.isArray(key.answers)||key.answers.length!==scan.contacts.length)
    throw Error('Key must name this capture and cover the inventory');
  const expected=new Map();
@@ -25,7 +27,9 @@ function grade(scan,key){
 module.exports=grade;
 if(require.main===module){
  try{
- const [scan,key]=process.argv.slice(2).map(p=>JSON.parse(fs.readFileSync(p,'utf8')));
+ if(process.argv.length!==4)throw Error('Use score.cjs scan.json|sheet.csv independent-key.json');
+ const scan=require('./record.cjs')(process.argv[2]);
+ const key=JSON.parse(fs.readFileSync(process.argv[3],'utf8'));
  const result=grade(scan,key);console.log(JSON.stringify(result,null,2));if(!result.match)process.exitCode=1;
  }catch(e){console.error(e.message);process.exitCode=2;}
 }

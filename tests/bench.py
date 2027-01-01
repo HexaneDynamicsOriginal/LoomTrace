@@ -45,7 +45,7 @@ def fwtest():
         try:
             with contextlib.redirect_stdout(f):runpy.run_path(str(ROOT/'firmware/main.py'),run_name='__main__')
         except StopIteration:pass
-        assert f.getvalue()=='LT3 19 deafbeef12344321 8041 8041\n',f.getvalue()
+        assert f.getvalue()=='Unknown command. Type HELP.\nLT3 19 deafbeef12344321 8041 8041\n',f.getvalue()
     finally:
         builtins.input=orig
         del sys.modules['machine'],time.sleep_ms

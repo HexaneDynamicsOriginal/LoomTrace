@@ -2,6 +2,8 @@
 
 **Scope limited to short, loose, passive scrap jumpers on an isolated work surface.** Keep the reader off all automotive wiring, even a removed vehicle loom. No ECU, sensors, battery, external supply, active components, pyrotechnic circuits or other instruments. USB powers the Pico. There is no galvanic isolation, overvoltage protection, insulation test or calibrated resistance channel. Unplug all USB cables before changing wiring. Normal use of the loose passive test tip on the labelled scrap contacts is the only powered contact change.
 
+For the easiest one-board trial, follow [the console guide](LT16.md). The host workflow below is an alternative for one or several boards. It uses its own qualification record.
+
 ## First build without ordering a board
 
 Use an original Raspberry Pi Pico H (RP2040) with headers, a breadboard, a USB data cable, 17 separate 1 kΩ resistors, jumpers and labels. Verify pin numbers against the [Pico pinout](https://datasheets.raspberrypi.com/pico/Pico-R3-A4-Pinout.pdf). USB faces up, components facing you. Physical header pin 1 is top left.

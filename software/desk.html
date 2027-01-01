@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';script-src 'unsafe-inline'; img-src data:; base-uri 'none';form-action 'none'">
-<title>LoomTrace • Workshop 0.4</title>
+<title>LoomTrace • Workshop 0.5</title>
 <style>
 :root{--ink:#182a2b;--sub:#566666;--bg:#f1f4f1;--line:#d9e1dd;--orange:#f66b2e;--good:#08775f;--bad:#aa3d1e;--mono:ui-monospace,'Liberation Mono',monospace}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.48 'Inter',Arial,sans-serif}button,input,select,textarea{font:inherit;color:inherit}button,input,select{background:white;padding:8px 13px;font-size:13px;border:1px solid #cbd5d2;border-radius:8px;min-height:37px}select,button{font-weight:600;cursor:pointer}button:hover{background:#e6efeb}button:disabled{opacity:.4;cursor:default}button.dark{background:var(--ink);color:white;border-color:var(--ink)}button.dark:hover{background:#345051}button.flat{background:none;border-color:transparent}button.flat:hover{background:#d8e2de}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #fa8450;outline-offset:2px}
@@ -21,10 +21,14 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,36px);line-height:1.18;letter-sp
 #sheet input[type=checkbox]{flex-shrink:0}#runid,.summary>div,#reason{overflow-wrap:anywhere;min-width:0}#runid{max-width:100%}
 #plot svg{height:auto}#sheet label{cursor:pointer}#example{background:#e1f5ed;color:#145947;border-color:#b4ded0}
 @media(max-width:600px){.bar .tools{gap:5px}.bar .page{display:block}.brand{margin-bottom:9px}.bar button{padding:5px 7px}dialog{padding:16px}#strip button{min-height:20px}.logfoot{flex-wrap:wrap}#sheet .tools{gap:4px}}
+#gaps{margin:0 0 15px}#gapText{font-size:13px;overflow-wrap:anywhere;max-height:215px;overflow:auto;margin-bottom:8px}
+#gapText p{padding:9px 12px;border-left:3px solid #ee743e;background:#fff4ec;color:#723819}
+#gapText small{display:block;color:#5d4436;font-size:12px;margin-top:4px}
+.err{overflow-wrap:anywhere}
 </style></head>
 <body>
 <header class="bar"><div class="page bt">
-<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#f56528"/><path d="M5 11H9C18 11 18 25 27 25H31M5 25H9C18 25 18 11 27 11H31" fill="none" stroke="white" stroke-width="3"/></svg>LoomTrace <span class="pill muted">0.4</span></div>
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#f56528"/><path d="M5 11H9C18 11 18 25 27 25H31M5 25H9C18 25 18 11 27 11H31" fill="none" stroke="white" stroke-width="3"/></svg>LoomTrace <span class="pill muted">0.5</span></div>
 <div class="tools"><button class="flat" id="guide">Guide</button><button id="example" title="Load a fictional eight-contact worksheet">Try 8 wires</button><button id="sheetBtn">Import sheet</button><button id="load">Open scan</button><button id="save" title="Save the scan and its separate check without the reference">Save scan ↓</button><button id="csv" class="dark">Export CSV ↓</button></div>
 </div></header>
 <main class="page"><div class="bt intro"><div><div class="row"><h1>Harness review</h1><span id="source" class="pill"></span></div><p id="caption"></p></div>
@@ -58,10 +62,11 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,36px);line-height:1.18;letter-sp
 <details><summary>What the hardware does</summary><p>The optional Pico board listens for a single passive probe on scrap jumpers. It has no precision resistance channel. Resistance data comes from a separate instrument. Reflections require separate TDR equipment. No factory cavity assignments are included.</p></details>
 <p class="notice">A consistent label swap, untested branch, wrong reference or fault between observations may escape detection. Never use these results to repin or power a car.</p></dialog>
 <dialog id="open"><div class="bt"><h2 id="openTitle"></h2><button id="cancel">Cancel</button></div><p id="instructions"></p>
-<button id="useCheck" hidden>Fill sample check · B002 should reach A008</button><input type="file" accept=".json,application/json" id="file" aria-label="Choose LoomTrace JSON file">
-<textarea id="paste" aria-label="Paste LT3 JSON" placeholder="Or paste one LoomTrace JSON object here" maxlength="4000000"></textarea>
+<button id="useCheck" hidden>Fill sample check · B002 should reach A008</button><input type="file" accept=".json,application/json" id="file" aria-label="Choose a LoomTrace file">
+<textarea id="paste" aria-label="Paste a LoomTrace record" placeholder="Or paste one LoomTrace JSON object here" maxlength="4000000"></textarea>
 <label id="review"><input type="checkbox" id="checked"><span id="confirmText"></span></label>
-<div id="error" role="alert" class="err"></div><button id="read" class="dark">Read capture</button></dialog>
+<div id="error" role="alert" class="err"></div>
+<div id="gaps" hidden><div id="gapText"></div><button id="gapCsv">Reference issues ↓</button></div><button id="read" class="dark">Read capture</button></dialog>
 <dialog id="sheet">
 <div class="bt"><h2>Import a worksheet</h2><button id="sheetCancel">Close</button></div>
 <p>Use a LoomTrace CSV or paste cells from a spreadsheet. Download a blank sheet or load the fictional example to see the layout.</p>

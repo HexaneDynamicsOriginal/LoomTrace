@@ -1,12 +1,18 @@
-# LoomTrace Workshop 0.4
+# LoomTrace Workshop 0.5
 
 An offline comparison tool and proposed passive probe for the Chiron white-wire problem. The kit contains **no Bugatti pin assignments, physical test results, calibration or authority to repair or energise a vehicle**. All examples are fictitious. Only use the Pico experiment with short, loose, unpowered scrap jumpers.
+
+## Try the reader without owning a Pico
+
+Run `python3 practice.py --out trial.csv` with Python 3.10+ in this folder. This runs the same firmware logic against virtual GPIO and labels the results as simulated. Select **Import sheet** in LoomTrace-Workshop.html, choose trial.csv and then **Review sheet**. Load examples/reader-reference-demo.json as the fictional reference. See [LT16 setup and commands](docs/LT16.md) for the build, the interactive rehearsal and the hands-on trial. To check the default simulation from the terminal, run `node software/score.cjs trial.csv examples/reader-key-demo.json` with Node 18+. Expect six correct observations and two deliberate holds.
+
+On one Pico H, the new console mode can guide a complete 8- or 16-wire test and export CSV without the Python host. Type HELP to start. The separate multi-board logger retains the LT3 protocol. **Load reference** now accepts a donor measurement sheet and offers a diagnostic CSV for incompatible records. No automotive testing has been performed.
 
 ## Try the eight-wire example
 
 Download **[LoomTrace-Workshop.html](LoomTrace-Workshop.html)** and open it locally. Click **Try 8 wires**, then **B002**. Three passes show A007. A separately documented fictional reference points to J9.02. Now click **B004** to see why a changed reading blocks a match. **Rechecks** lists two contacts and one unseen lead for follow-up.
 
-The 0.4 viewer accepts a [worksheet](docs/SHEET.md) by CSV or pasted spreadsheet cells, without Python or custom hardware. Start with **Import sheet**. **Save review** preserves the scan and reference together. Open that file with **Open scan**. The [0.3 engineering brief](LoomTrace-Engineering.pdf) still describes the unchanged experimental reader and core comparison method.
+The viewer accepts a [worksheet](docs/SHEET.md) by CSV or pasted spreadsheet cells, without Python or custom hardware. Start with **Import sheet**. **Save review** preserves the scan and reference together. Open that file with **Open scan**. The [0.3 engineering brief](LoomTrace-Engineering.pdf) still describes the unchanged experimental reader and core comparison method.
 
 ## Explore the 86-lead demo
 
@@ -61,12 +67,15 @@ python3 build.py
 node tests/logic.cjs
 node tests/desk.cjs
 node tests/sheet.cjs
+node tests/reference.cjs
+node tests/console.cjs
+python3 tests/reader.py
 node tests/trials.cjs
 python3 tests/bench.py
 python3 tests/electrical.py
 ```
 
-No third-party dependencies for these checks. The desktop checks use a minimal DOM substitute. Browser layout, printing, firmware on silicon, actual USB timing, electrical tolerance and any automotive application remain unverified. The Pico code needs MicroPython and the host needs pySerial only for physical acquisition.
+No third-party dependencies for these checks. The desktop checks use a minimal DOM substitute. Browser layout, printing, firmware on silicon, actual USB timing, electrical tolerance and any automotive application remain unverified. The Pico code needs MicroPython and only the multi-board host requires pySerial.
 
 To check the editable hardware with KiCad 10 and its standard footprints installed, run these commands from the hardware directory. The supplied project uses the KiCad 10 footprint variable. The XML test checks the saved netlist. Re-export it after schematic changes.
 
