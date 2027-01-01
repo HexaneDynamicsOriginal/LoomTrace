@@ -2,6 +2,13 @@
 
 An offline comparison tool and proposed passive probe for the Chiron white-wire problem. The kit contains **no Bugatti pin assignments, physical test results, calibration or authority to repair or energise a vehicle**. All examples are fictitious. Only use the Pico experiment with short, loose, unpowered scrap jumpers.
 
+## Start here
+
+[Download the project](https://github.com/HexaneDynamicsOriginal/LoomTrace/archive/refs/heads/main.zip), extract it and open **LoomTrace-Guided.html** in a browser. The six-step walkthrough uses eight fictional wires and needs no hardware. Select **Open workshop** to explore the readings.
+
+- [Watch the 54-second example](LoomTrace-Demo.mp4) recorded with 0.4.
+- [Read the illustrated LT16 build guide](LoomTrace-LT16-Guide.pdf) for the unbuilt scrap-wire prototype.
+
 ## Try the reader without owning a Pico
 
 Run `python3 practice.py --out trial.csv` with Python 3.10+ in this folder. This runs the same firmware logic against virtual GPIO and labels the results as simulated. Select **Import sheet** in LoomTrace-Workshop.html, choose trial.csv and then **Review sheet**. Load examples/reader-reference-demo.json as the fictional reference. See [LT16 setup and commands](docs/LT16.md) for the build, the interactive rehearsal and the hands-on trial. To check the default simulation from the terminal, run `node software/score.cjs trial.csv examples/reader-key-demo.json` with Node 18+. Expect six correct observations and two deliberate holds.
@@ -64,6 +71,8 @@ Exit 1 from the review command above is expected. It means the report contains h
 
 ```sh
 python3 build.py
+python3 build_tour.py
+node tests/tour.cjs
 node tests/logic.cjs
 node tests/desk.cjs
 node tests/sheet.cjs
