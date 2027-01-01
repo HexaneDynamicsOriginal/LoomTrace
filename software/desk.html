@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';script-src 'unsafe-inline'; img-src data:; base-uri 'none';form-action 'none'">
-<title>LoomTrace • Workshop</title>
+<title>LoomTrace • Workshop 0.4</title>
 <style>
 :root{--ink:#182a2b;--sub:#566666;--bg:#f1f4f1;--line:#d9e1dd;--orange:#f66b2e;--good:#08775f;--bad:#aa3d1e;--mono:ui-monospace,'Liberation Mono',monospace}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.48 'Inter',Arial,sans-serif}button,input,select,textarea{font:inherit;color:inherit}button,input,select{background:white;padding:8px 13px;font-size:13px;border:1px solid #cbd5d2;border-radius:8px;min-height:37px}select,button{font-weight:600;cursor:pointer}button:hover{background:#e6efeb}button:disabled{opacity:.4;cursor:default}button.dark{background:var(--ink);color:white;border-color:var(--ink)}button.dark:hover{background:#345051}button.flat{background:none;border-color:transparent}button.flat:hover{background:#d8e2de}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #fa8450;outline-offset:2px}
@@ -15,11 +15,17 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,36px);line-height:1.18;letter-sp
 @media(max-width:920px){.panel{grid-template-columns:1fr}.detail{min-height:370px}.log{min-height:430px}.numbers{gap:6px 19px}.metric b{font-size:21px}.bar button{min-height:32px;padding:6px 10px}.detail .plot{min-height:145px}.pheader{padding:13px}.stats{padding:15px}.case{margin-top:5px}}
 @media(max-width:560px){.page{width:93%}.bar .page{padding:11px 0}.brand{font-size:19px}.brand svg{width:27px}.bar .tools{gap:4px}.bar button{font-size:12px;padding:5px 8px}.numbers{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.metric{font-size:12px;gap:5px}.case label{font-size:12px}.case select{padding:7px 5px;margin-left:2px}.case{gap:6px}td,th{font-size:11.5px;padding:9px 5px}td:first-child,th:first-child{padding-left:10px}th{letter-spacing:0;font-size:10px}.decision{font-size:11px}.intro{padding:16px 0}.summary{padding:15px}.pass{font-size:12px}.detail .plot{margin:4px 8px}.pill{font-size:10px}.pheader .cap{font-size:10px}.bar .pill{display:none}.summary button{font-size:12px;padding:7px 9px}.plot svg{min-height:147px}#strip{grid-template-columns:repeat(auto-fit,minmax(9px,1fr))}}
 @media print{body{background:white}body>*{display:none!important}#allprint{display:block!important}#allprint th{position:static}#allprint td,#allprint th{font-size:9pt;white-space:normal;overflow-wrap:anywhere;padding:6px}#allprint p{margin:8px 0}#allprint table{table-layout:fixed}tr{break-inside:avoid}thead{display:table-header-group}}
+#amount{width:79px}#checks{padding:5px 10px;min-height:30px;color:#94411e;background:#fff1e5;border-color:#f3d1b8}
+#taskRows{margin:10px 0 18px}#taskRows button{display:block;text-align:left;width:100%;margin:7px 0;padding:12px 14px;overflow-wrap:anywhere}#taskRows small{display:block;font-weight:400;font-size:13px;margin-top:4px;line-height:1.4}
+#cells{white-space:pre;overflow:auto;line-height:1.55}#sheet{width:min(94%,675px)}
+#sheet input[type=checkbox]{flex-shrink:0}#runid,.summary>div,#reason{overflow-wrap:anywhere;min-width:0}#runid{max-width:100%}
+#plot svg{height:auto}#sheet label{cursor:pointer}#example{background:#e1f5ed;color:#145947;border-color:#b4ded0}
+@media(max-width:600px){.bar .tools{gap:5px}.bar .page{display:block}.brand{margin-bottom:9px}.bar button{padding:5px 7px}dialog{padding:16px}#strip button{min-height:20px}.logfoot{flex-wrap:wrap}#sheet .tools{gap:4px}}
 </style></head>
 <body>
 <header class="bar"><div class="page bt">
-<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#f56528"/><path d="M5 11H9C18 11 18 25 27 25H31M5 25H9C18 25 18 11 27 11H31" fill="none" stroke="white" stroke-width="3"/></svg>LoomTrace <span class="pill muted">0.3</span></div>
-<div class="tools"><button class="flat" id="guide">Guide</button><button id="load">Open scan</button><button id="save" title="Save the scan and its separate check without the reference">Save scan ↓</button><button id="csv" class="dark">Export CSV ↓</button></div>
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#f56528"/><path d="M5 11H9C18 11 18 25 27 25H31M5 25H9C18 25 18 11 27 11H31" fill="none" stroke="white" stroke-width="3"/></svg>LoomTrace <span class="pill muted">0.4</span></div>
+<div class="tools"><button class="flat" id="guide">Guide</button><button id="example" title="Load a fictional eight-contact worksheet">Try 8 wires</button><button id="sheetBtn">Import sheet</button><button id="load">Open scan</button><button id="save" title="Save the scan and its separate check without the reference">Save scan ↓</button><button id="csv" class="dark">Export CSV ↓</button></div>
 </div></header>
 <main class="page"><div class="bt intro"><div><div class="row"><h1>Harness review</h1><span id="source" class="pill"></span></div><p id="caption"></p></div>
 <div class="case" id="controls"><label>Leads <select id="size"><option>8</option><option>16</option><option selected>86</option><option>128</option><option>256</option><option>512</option></select></label>
@@ -32,18 +38,19 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,36px);line-height:1.18;letter-sp
 <div class="bt minor"><span id="legend"></span><span id="unseen"></span></div>
 </section>
 <div class="panel">
-<section class="paper log"><div class="pheader"><div class="bt"><h2>Contact log</h2><span class="cap" id="rowcount"></span></div>
+<section class="paper log"><div class="pheader"><div class="bt"><h2>Contact log</h2><div class="tools"><span class="cap" id="rowcount"></span><button id="checks"></button></div></div>
 <div class="search"><input type="search" placeholder="Find a contact or lead" id="q" aria-label="Search by contact, lead or reference"><select id="filter" aria-label="Filter contacts"><option value="all">All contacts</option><option value="held">Held only</option><option value="clear">Unheld only</option><option value="group">Branches</option><option value="ohms">Meter data</option></select></div></div>
 <div class="table"><div class="scroll" id="scroll"><table><thead><tr><th>Contact</th><th>Lead</th><th>Ref.</th><th>Decision</th></tr></thead><tbody id="rows"></tbody></table></div></div>
 <div class="bt logfoot"><span>Held rows have no assignment.</span><span id="shown"></span></div></section>
-<section class="paper detail"><div class="bt"><h2 id="contact"></h2><span class="pill" id="status"></span></div>
+<section id="evidence" class="paper detail"><div class="bt"><h2 id="contact"></h2><span class="pill" id="status"></span></div>
 <div class="plot" id="plot"></div>
 <div class="evidence"><div class="bt"><span class="cap">Raw observations</span><span class="cap" id="stable"></span></div>
 <div class="readings" id="passes"></div><div id="meter" class="extra"></div><p id="reason" aria-live="polite"></p><div class="extra" id="group"></div></div></section>
 </div>
-<section class="summary paper"><div><h3 id="refTitle"></h3><p id="refInfo"></p><p id="auditSummary" hidden></p></div><div class="tools"><button id="auditBtn" hidden>Attach check</button><button id="refBtn">Load reference</button><button id="svg">Diagram ↓</button><button id="print">Print report</button></div></section>
+<section class="summary paper"><div><h3 id="refTitle"></h3><p id="refInfo"></p><p id="auditSummary" hidden></p></div><div class="tools"><button id="auditBtn" hidden>Attach check</button><button id="refBtn">Load reference</button><button id="sessionBtn" title="Save both the scan and its attached reference">Save review ↓</button><button id="svg">Diagram ↓</button><button id="print">Print report</button></div></section>
 <footer class="bt"><span><b>Prototype.</b> Loose scrap jumpers only. Keep the reader off vehicles and automotive harnesses.</span><span>Offline · No network requests</span></footer></main>
 <dialog id="help"><div class="bt"><h2>How to read this review</h2><button id="closeGuide">Close</button></div>
+<p><b>Try 8 wires</b> opens a fictional spreadsheet with a checked reference. Select B002 to see a proposed match, then B004 to see a connection drop out. Open Rechecks for a work list. To challenge the labels, choose Attach check and Fill sample check, confirm the fictional record, then select Check pairs. Use Save review to preserve a scan and its reference together. Reopen it through Open scan.</p>
 <p><b>Start with Mixed faults.</b> Click B001 for a shared pair, B004 for a connection that drops out, B006 for an uncertain resistance and B007 for a branch. Choose Wrong labels to see a failure that repeated scans cannot catch. Then choose Swap + audit. A separate observation conflicts with one row, so both affected leads are held.</p>
 <p><b>B is the common contact.</b> A is a loose end on your sample. R is a terminal seen on the reference specimen. Two captures are joined by physical contact ID, even if the rows were collected in different orders. An observed path answers which points connected. A candidate suggests a correspondence for inspection.</p>
 <p><b>Orange means hold.</b> A change on any member of a connected group can affect the whole group. No numerical confidence is implied. The drawing on the right shows raw observations, including rejected ones. The CSV and full diagram always include every contact.</p>
@@ -51,13 +58,33 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,36px);line-height:1.18;letter-sp
 <details><summary>What the hardware does</summary><p>The optional Pico board listens for a single passive probe on scrap jumpers. It has no precision resistance channel. Resistance data comes from a separate instrument. Reflections require separate TDR equipment. No factory cavity assignments are included.</p></details>
 <p class="notice">A consistent label swap, untested branch, wrong reference or fault between observations may escape detection. Never use these results to repin or power a car.</p></dialog>
 <dialog id="open"><div class="bt"><h2 id="openTitle"></h2><button id="cancel">Cancel</button></div><p id="instructions"></p>
-<input type="file" accept=".json,application/json" id="file" aria-label="Choose LoomTrace JSON file">
+<button id="useCheck" hidden>Fill sample check · B002 should reach A008</button><input type="file" accept=".json,application/json" id="file" aria-label="Choose LoomTrace JSON file">
 <textarea id="paste" aria-label="Paste LT3 JSON" placeholder="Or paste one LoomTrace JSON object here" maxlength="4000000"></textarea>
 <label id="review"><input type="checkbox" id="checked"><span id="confirmText"></span></label>
 <div id="error" role="alert" class="err"></div><button id="read" class="dark">Read capture</button></dialog>
+<dialog id="sheet">
+<div class="bt"><h2>Import a worksheet</h2><button id="sheetCancel">Close</button></div>
+<p>Use a LoomTrace CSV or paste cells from a spreadsheet. Download a blank sheet or load the fictional example to see the layout.</p>
+<div class="tools"><label>Leads <input id="amount" type="number" min="1" max="512" value="8"></label><label><input id="includeRef" type="checkbox" checked>Reference</label><button id="blank">Blank CSV ↓</button><button id="prefill">Fill example</button><button id="sampleCsv">Example CSV ↓</button></div>
+<details><summary>How to fill the sheet</summary>
+<p>Keep the first row. In the scan row use <b>import</b> for real measurements or <b>demo</b> for examples, then enter scan ID, design, revision, view (mating or wire) and idle result (clear or fault).</p>
+<p>Set the full lead and contact inventories first. Separate IDs with |. Use 2 to 32 independent passes. Enter a lead ID, several IDs joined by | or a dash for a tested contact with no response. Blank readings are rejected.</p>
+<p>Optional reference row order is reference ID, design, revision, view, document ID and reviewer ID. Set the terminal inventory and enter one row per contact from a separately checked document. Keep END as the final row.</p>
+</details>
+<input id="sheetFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" aria-label="Choose a worksheet">
+<textarea id="cells" rows="7" maxlength="4000000" placeholder="Paste CSV or tab-separated cells here" aria-label="Paste worksheet"></textarea>
+<label><input type="checkbox" id="confirmed">I checked the inventory, view, measurements and any reference independently. Examples must stay marked demo.</label>
+<div id="sheetError" role="alert" class="err"></div>
+<button id="sheetApply" class="dark">Review sheet</button>
+</dialog>
+<dialog id="tasks"><div class="bt"><h2>Rechecks</h2><button id="tasksClose">Close</button></div><p id="tasksText"></p>
+<div id="taskRows"></div><button class="dark" id="tasksSave">Export rechecks ↓</button></dialog>
 <section id="allprint"></section>
 <script>
 /* TRACE */
+</script>
+<script>
+/* SHEET */
 </script>
 <script>
 /* UI */

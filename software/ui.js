@@ -25,10 +25,10 @@ function detail(){
  $('passes').innerHTML=r.passes.map((p,i)=>'<div class="pass"><span>PASS '+(i+1)+'</span>'+(p.join(' + ')||'No hit')+'</div>').join('');
  const m=r.meter;
  $('meter').textContent=m?m.method+' · '+m.value+' ± '+m.u+' Ω · max '+m.max+' Ω · '+r.quality+' · '+m.instrument+' / '+m.rule:'';
- $('reason').textContent=descriptions[r.status]+(r.audit?' Separate check '+report.scan.audit.record+' expected '+r.audit+'.':'');
+ $('reason').textContent=descriptions[r.status]+(r.ref?' Proposed pair · '+r.a+' → '+r.ref+'.':'')+(r.audit?' Separate check '+report.scan.audit.record+' expected '+r.audit+'.':'');
  $('group').textContent=r.net.contacts.length>1?'Observed group · '+r.net.contacts.slice(0,10).join(' / ')+(r.net.contacts.length>10?' …':''):'';
  const txt=(x,y,s,fill='#e7f1ef',size=14)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+fill+'" font-size="'+size+'">'+s+'</text>';
- const node=(x,y,label,stroke)=>'<rect x="'+(x-49)+'" y="'+(y-17)+'" width="98" height="34" rx="6" fill="#203e3b" stroke="'+stroke+'"/>'+txt(x,y+5,elide(label),stroke);
+ const node=(x,y,label,stroke)=>'<rect x="'+(x-49)+'" y="'+(y-17)+'" width="98" height="34" rx="6" fill="#203e3b" stroke="'+stroke+'"/>'+txt(x,y+5,elide(label),stroke,12);
  let svg='<svg viewBox="0 0 460 172" role="img" aria-label="Observed paths for '+r.b+'" font-family="monospace">'+txt(56,16,'RAW LEADS','#a1c0ba',12)+txt(230,16,'CONTACT','#a1c0ba',12)+txt(404,16,'REFERENCE','#a1c0ba',12);
  const hits=r.hits.length<=3?r.hits:[...r.hits.slice(0,2),'+'+(r.hits.length-2)+' more'];
  hits.forEach((s,i)=>{
@@ -49,13 +49,17 @@ function renderTable(follow=true){
  if(!subset.some(x=>x.i===selected)&&subset.length)selected=subset[0].i;
  $('rows').innerHTML=subset.map(({r,i})=>'<tr data-idx="'+i+'" class="'+(selected===i?'focus':'')+'"><td><button title="'+r.b+'">'+elide(r.b,14)+'</button></td><td title="'+(r.a||'')+'">'+elide(r.a||'—',13)+'</td><td title="'+(r.ref||'')+'">'+elide(r.ref||'—',13)+'</td><td><span class="decision '+(r.held?'warn':'')+'">'+r.status+'</span></td></tr>').join('')||'<tr><td colspan="4">No matching contacts</td></tr>';
  $('shown').textContent=subset.length+' of '+d.readings.length+' shown';
- $('strip').innerHTML=d.readings.map((r,i)=>'<button data-index="'+i+'" class="'+(r.held?'hold ':'')+(i===selected?'current':'')+'" title="'+r.b+' · '+r.status+'" aria-label="Show '+r.b+' '+r.status+'"></button>').join('');
+ $('strip').innerHTML=d.readings.map((r,i)=>'<button data-index="'+i+'" class="'+(r.held?'hold ':'')+(subset.length&&i===selected?'current':'')+'" title="'+r.b+' · '+r.status+'" aria-label="Show '+r.b+' '+r.status+'"></button>').join('');
  const tr=$('rows').querySelector('.focus');
  if(follow&&tr){
    const panel=$('scroll'),a=panel.getBoundingClientRect(),b=tr.getBoundingClientRect();
    if(b.top<a.top+36||b.bottom>a.bottom)panel.scrollTop+=b.top-a.top-37;
  }
- detail();
+ if(!subset.length){
+   for(const key of ['passes','plot','group','meter','stable','status'])$(key).textContent='';
+   $('contact').textContent='No matching contacts';
+   $('reason').textContent='Clear the search or change the filter to see a reading.';
+ }else detail();
 }
 function render(){
  const d=report,c=d.scan,f=d.ref;
@@ -68,8 +72,11 @@ function render(){
    $('warning').hidden=false;
  }
  const n=(v,label,cl='')=>'<div class="metric"><b class="'+cl+'">'+v+'</b>'+label+'</div>';
- $('numbers').innerHTML=n(c.leads.length,'loose ends')+n(d.count,f?'paired leads':'observed leads','good')+n(d.held,'held contacts',d.held?'alert':'')+n(c.runs.length,'passes');
+ $('numbers').innerHTML=n(c.leads.length,'loose ends')+n(d.count,f?'candidate leads':'observed leads','good')+n(d.held,'held contacts',d.held?'alert':'')+n(c.runs.length,'passes');
  $('runid').textContent=c.spec+' · Rev '+c.revision+' · '+c.view+' view';
+ const count=LT.queue(d).length;
+ $('checks').textContent='Rechecks · '+count;
+ $('sessionBtn').hidden=!d.ref;
  $('rowcount').textContent=c.contacts.length+' contacts';
  $('legend').textContent='One bar per contact · Orange means hold'+(c.contacts.length!==c.leads.length?' · Branches can add contacts':'');
  $('unseen').textContent='Unseen leads · '+(d.unused.slice(0,5).join(', ')||'None')+(d.unused.length>5?' +'+(d.unused.length-5):'');
@@ -104,26 +111,29 @@ function diagram(d){
  });
  return svg+'</svg>';
 }
-function download(ext,raw){
+function download(ext,raw,customName){
  const url=URL.createObjectURL(new Blob([raw],{type:ext==='csv'?'text/csv;charset=utf-8':ext==='json'?'application/json':'image/svg+xml'}));
- const a=document.createElement('a');a.href=url;a.download='LoomTrace-'+report.scan.source+'-'+report.scan.id.replace(/[^A-Za-z0-9_-]/g,'_')+(report.scan.audit?'-reviewed':'')+'.'+ext;
+ const a=document.createElement('a');a.href=url;a.download=customName||'LoomTrace-'+report.scan.source+'-'+report.scan.id.replace(/[^A-Za-z0-9_-]/g,'_')+(report.scan.audit?'-reviewed':'')+'.'+ext;
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1800);
 }
 function printable(){
  const d=report,c=d.scan;
- $('allprint').innerHTML='<h2>LoomTrace / '+c.source+' / '+c.id+'</h2><p>'+c.spec+' · Revision '+c.revision+' · '+c.view+' · '+c.runs.length+' passes · Reference '+(d.ref?.id||'none')+' · Check '+(c.audit?c.audit.record+' ('+c.audit.pairs.length+' contacts)':'none')+'</p><p>Provisional observations only. Review every assignment independently. Unseen leads: '+(d.unused.join(', ')||'none')+'</p><table><thead><tr><th>Contact</th><th>Lead</th><th>Reference</th><th>Decision</th><th>Passes</th><th>Ω ± u / max</th></tr></thead><tbody>'+d.readings.map(r=>'<tr><td>'+r.b+'</td><td>'+(r.a||'—')+'</td><td>'+(r.ref||'—')+'</td><td>'+r.status+'</td><td>'+r.passes.map(p=>p.join('+')||'none').join(' / ')+'</td><td>'+(r.meter?r.meter.value+' ± '+r.meter.u+' / '+r.meter.max:'—')+'</td></tr>').join('')+'</tbody></table>';
+ $('allprint').innerHTML='<h2>LoomTrace / '+c.source+' / '+c.id+'</h2><p>'+c.spec+' · Revision '+c.revision+' · '+c.view+' · '+c.runs.length+' passes · Reference '+(d.ref?.id||'none')+' · Recheck items '+LT.queue(d).length+' · Check '+(c.audit?c.audit.record+' ('+c.audit.pairs.length+' contacts)':'none')+'</p><p>Provisional observations only. Review every assignment independently. Unseen leads: '+(d.unused.join(', ')||'none')+'</p><table><thead><tr><th>Contact</th><th>Lead</th><th>Reference</th><th>Decision</th><th>Passes</th><th>Ω ± u / max</th></tr></thead><tbody>'+d.readings.map(r=>'<tr><td>'+r.b+'</td><td>'+(r.a||'—')+'</td><td>'+(r.ref||'—')+'</td><td>'+r.status+'</td><td>'+r.passes.map(p=>p.join('+')||'none').join(' / ')+'</td><td>'+(r.meter?r.meter.value+' ± '+r.meter.u+' / '+r.meter.max:'—')+'</td></tr>').join('')+'</tbody></table><h3>Rechecks</h3>'+LT.queue(d).map(t=>'<p><b>'+t.group+' · '+t.issue+'</b> '+t.action+'</p>').join('');
 }
 function openFile(mode){
  fileMode=mode;
  const isRef=mode==='ref',audit=mode==='audit';
  $('openTitle').textContent=isRef?'Compare reference':'Open a scan';
  $('instructions').textContent=isRef?'Select a separate, complete LT3 capture or LT-MAP document. A mismatch blocks comparison.':'Use an LT3 file from the kit. This replaces the current view without changing the file.';
+ if(mode==='scan')$('instructions').textContent='Choose an LT3 scan or a saved LT-REVIEW file. A review includes its reference. Check that the labels, orientation and reference still apply.';
  $('confirmText').textContent='I checked the common contact labels, connector view and sample compatibility.';
  $('read').textContent='Read file';
+ $('useCheck').hidden=!(audit&&report.scan.source==='demo'&&report.scan.id==='Training-8'&&report.scan.spec==='BENCH-8');
  if(audit){
    $('openTitle').textContent='Attach a separate check';
    $('instructions').textContent='Select an LT-AUDIT record for '+report.scan.id+'. Each pair must come from a separate physical check. Conflicts hold assignments. Save a copy to keep this check.';
-   $('confirmText').textContent='I checked the specimen and used an independent record. Simulated checks are for demo data only.';
+   if(mode==='scan')$('instructions').textContent='Choose an LT3 scan or a saved LT-REVIEW file. A review includes its reference. Check that the labels, orientation and reference still apply.';
+ $('confirmText').textContent='I checked the specimen and used an independent record. Simulated checks are for demo data only.';
    $('read').textContent='Check pairs';
  }
  $('file').value='';$('paste').value='';$('review').hidden=mode==='scan';$('checked').checked=false;$('error').textContent='';$('open').showModal();
@@ -143,19 +153,101 @@ $('refBtn').onclick=()=>{
  if(!report.ref&&live){openFile("ref");return;}
  report=LT.report(report.scan,report.ref?null:original);render();
 };
-$('cancel').onclick=()=>$('open').close();$('file').onchange=()=>{$('paste').value='';};$('paste').oninput=()=>{$('file').value='';};
+$('cancel').onclick=()=>$('open').close();$('file').onchange=()=>{$('checked').checked=false;$('paste').value='';};$('paste').oninput=()=>{$('checked').checked=false;$('file').value='';};
 $('read').onclick=async()=>{
  const mode=fileMode,isRef=mode==='ref';
  $('read').disabled=true;
  try{
    const file=$('file').files[0];if(file&&file.size>4000000)throw Error('Capture exceeds 4 MB.');
    const v=JSON.parse(file?await file.text():$('paste').value);
-   if(!$('open').open||mode!==fileMode)return;
+   if(!$('open').open||mode!==fileMode||file!==$('file').files[0])return;
    if(!v||typeof v!=='object')throw Error('Choose a valid LoomTrace JSON object.');
    if(mode!=='scan'&&!$('checked').checked)throw Error('Confirm the separate record first.');
+   if(mode==='scan'&&v.format==='LT-REVIEW'){
+     if(!v.scan||!v.reference)throw Error('Incomplete review. Both original records are required.');
+     if(!$('checked').checked){
+       $('review').hidden=false;
+       throw Error('Confirm the saved comparison, then select Read file again.');
+     }
+     const next=LT.report(v.scan,v.reference);
+     report=next;live=true;selected=0;$('open').close();render();return;
+   }
    const next=mode==='audit'?LT.report(LT.withAudit(report.scan,v),report.ref):isRef?LT.report(report.scan,v):LT.report(v);
    report=next;live=true;selected=mode==='audit'?Math.max(0,next.readings.findIndex(r=>r.status==='Audit conflict')):0;$('open').close();render();
  }catch(e){$('error').textContent=e instanceof SyntaxError?'Choose a valid JSON file or paste the whole object.':e.message;}
  finally{$('read').disabled=false;}
 };
+function showReading(i){
+ selected=i;$('q').value='';$('filter').value='all';renderTable();
+}
+function showSheet(d){
+ report=d;live=true;selected=d.scan.id==='Training-8'&&d.scan.source==='demo'?1:0;render();
+}
+$('useCheck').onclick=()=>{
+ if(report.scan.source!=='demo'||report.scan.id!=='Training-8')return;
+ $('file').value='';$('checked').checked=false;
+ $('paste').value=JSON.stringify(Sheets.exampleCheck(),null,2);
+ $('instructions').textContent='Fictional check only. A second record says B002 should reach A008. Compare it with the readings before using Check pairs.';
+};
+$('example').onclick=()=>showSheet(Sheets.parse(Sheets.template(8,true)));
+$('sheetBtn').onclick=()=>{
+ $('sheetFile').value='';$('cells').value='';$('sheetError').textContent='';$('confirmed').checked=false;
+ $('sheet').showModal();
+};
+$('sheetCancel').onclick=()=>$('sheet').close();
+$('sheetFile').onchange=()=>{$('cells').value='';$('confirmed').checked=false;};
+$('cells').oninput=()=>{$('sheetFile').value='';$('confirmed').checked=false;};
+$('sampleCsv').onclick=()=>download('csv',Sheets.template(8,true),'LoomTrace-example.csv');
+$('prefill').onclick=()=>{
+ $('cells').value=Sheets.template(8,true);$('sheetFile').value='';$('confirmed').checked=false;
+ $('sheetError').textContent='';
+};
+$('blank').onclick=()=>{
+ try{
+   const n=Number($('amount').value);
+   download('csv',Sheets.template(n,false,$('includeRef').checked),'LoomTrace-blank-'+n+'.csv');
+   $('sheetError').textContent='';
+ }catch(e){$('sheetError').textContent=e.message;}
+};
+$('sheetApply').onclick=async()=>{
+ $('sheetApply').disabled=true;
+ try{
+   const file=$('sheetFile').files[0];
+   if(file&&file.size>4000000)throw Error('Use a sheet under 4 MB.');
+   const raw=file?await file.text():$('cells').value;
+   if(!$('sheet').open||file!==$('sheetFile').files[0])return;
+   const next=Sheets.parse(raw);
+   if(next.scan.source!=='demo'&&!$('confirmed').checked)throw Error('Confirm the measurements and any reference before reviewing.');
+   $('sheet').close();showSheet(next);
+ }catch(e){$('sheetError').textContent=e.message;}
+ finally{$('sheetApply').disabled=false;}
+};
+$('sessionBtn').onclick=()=>{
+ const raw=JSON.stringify({format:'LT-REVIEW',scan:report.scan,reference:report.ref});
+ if(new Blob([raw]).size>4000000){
+   $('warning').textContent='This review exceeds the 4 MB import limit. Keep the two original files separately.';
+   $('warning').hidden=false;return;
+ }
+ download('json',raw,'LoomTrace-review-'+report.scan.id.replace(/[^A-Za-z0-9_-]/g,'_')+'.json');
+};
+$('checks').onclick=()=>{
+ const items=LT.queue(report);
+ $('tasksText').textContent=items.length?
+ 'One item per held group or unseen lead. Several items may have the same cause. Select an item to inspect the scan.':
+ 'No held groups or unseen leads. Independently verify the labels and proposed matches.';
+ $('taskRows').innerHTML=items.map((t,i)=>'<button data-task="'+i+'">'+t.group+' · '+t.issue+'<small>'+t.action+'</small></button>').join('');
+ $('tasksSave').disabled=!items.length;$('tasks').showModal();
+};
+$('taskRows').onclick=e=>{
+ const b=e.target.closest('button[data-task]');if(!b)return;
+ const t=LT.queue(report)[+b.dataset.task];$('tasks').close();
+ if(t.issue==='Unseen lead'){
+   $('warning').hidden=false;
+   $('warning').textContent=t.group+' had no hits on any pass. Check the inventory and fixture. There is no measured path to display for this lead.';
+   return;
+ }
+ showReading(t.issue==='Idle fault'?0:report.scan.contacts.indexOf(t.group.split('|')[0]));
+};
+$('tasksSave').onclick=()=>download('csv',LT.queueCSV(report),'LoomTrace-rechecks-'+report.scan.id.replace(/[^A-Za-z0-9_-]/g,'_')+'.csv');
+$('tasksClose').onclick=()=>$('tasks').close();
 demo();

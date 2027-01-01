@@ -1,4 +1,4 @@
-/* LoomTrace 0.3 | Pure LT3 measurement analysis. No pinout database. */
+/* LoomTrace 0.4 | Pure LT3 measurement analysis. No pinout database. */
 'use strict';
 const LT = (() => {
   const check = (v,t) => { if(!v) throw Error(t); };
@@ -134,6 +134,7 @@ const LT = (() => {
     return {readings,nets:[...groups.values()],unused:[]};
   }
   function report(c,ref=null){
+    check(ref===null || (ref&&typeof ref==='object'),'Invalid reference object.');
     const data=assess(c),other=ref?(ref.format==='LT-MAP'?documented(ref):assess(ref)):null;
     if(ref){
       check(c.id!==ref.id,'Select a separately identified reference.');
@@ -222,6 +223,36 @@ const LT = (() => {
     const out={format:'LT3',source:first.source==='simulated'?'demo':'import',id,spec,revision,view,leads,contacts:leads.map((_,i)=>name('B',i)),idleClear:true,runs};
     validate(out);return out;
   }
-  return {assess,report,validate,scenario,csv,randomOrder,legacy,withAudit};
+  // Rechecks never contain proposed destinations. Bundle common contacts
+  // so one unstable group creates one task, not a task for every member.
+  const advice={
+    'Audit conflict':'Recheck both labels against a separate physical record.',
+    'Changed':'Inspect the fixture and repeat the whole group.',
+    'Shared leads':'Check for an intended splice or an unwanted link.',
+    'No path':'Check probe contact and access before assuming a break.',
+    'Inconsistent':'Verify the group and collect fresh readings.',
+    'Net differs':'Review the branch inventory and reference revision.',
+    'Branch review':'Obtain an independent reference for the whole branch.',
+    'Over limit':'Review the external meter reading and the applicable limit.',
+    'Borderline':'Review the uncertainty with an appropriate meter.',
+    'Meter mismatch':'Check both meter and fixture labels against the physical record.'
+  };
+  function queue(d){
+    if(!d.scan.idleClear)return [{group:'ALL',issue:'Idle fault',action:'Reject this entire capture. Investigate idle readings before a fresh test.'}];
+    const tasks=[],seen=new Set();
+    for(const r of d.readings)if(r.held&&!seen.has(r.net)){
+      seen.add(r.net);
+      tasks.push({group:r.net.contacts.join('|'),issue:r.status,action:advice[r.status]||'Check the complete group.'});
+    }
+    for(const a of d.unused)tasks.push({group:a,issue:'Unseen lead',action:'Check the lead inventory and fixture. No contact observed this lead.'});
+    return tasks;
+  }
+  function queueCSV(d){
+    const c=d.scan;
+    const rows=[['source','scan','spec','revision','view','reference','item','issue','recheck'],
+     ...queue(d).map(t=>[c.source,c.id,c.spec,c.revision,c.view,d.ref?.id||'',t.group,t.issue,t.action])];
+    return rows.map(a=>a.map(x=>'"'+x+'"').join(',')).join('\r\n')+'\r\n';
+  }
+  return {assess,report,validate,scenario,csv,randomOrder,legacy,withAudit,valid,queue,queueCSV};
 })();
 if(typeof module!=='undefined')module.exports=LT;

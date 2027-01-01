@@ -1,10 +1,16 @@
-# LoomTrace Workshop 0.3
+# LoomTrace Workshop 0.4
 
 An offline comparison tool and proposed passive probe for the Chiron white-wire problem. The kit contains **no Bugatti pin assignments, physical test results, calibration or authority to repair or energise a vehicle**. All examples are fictitious. Only use the Pico experiment with short, loose, unpowered scrap jumpers.
 
-## Start here
+## Try the eight-wire example
 
-Open **LoomTrace-Workshop.html** in a modern browser. No server, login or installation is needed for the demo. If a preview disables scripts, download and open the file locally. The program makes no network requests and does not persist captures.
+Download **[LoomTrace-Workshop.html](LoomTrace-Workshop.html)** and open it locally. Click **Try 8 wires**, then **B002**. Three passes show A007. A separately documented fictional reference points to J9.02. Now click **B004** to see why a changed reading blocks a match. **Rechecks** lists two contacts and one unseen lead for follow-up.
+
+The 0.4 viewer accepts a [worksheet](docs/SHEET.md) by CSV or pasted spreadsheet cells, without Python or custom hardware. Start with **Import sheet**. **Save review** preserves the scan and reference together. Open that file with **Open scan**. The [0.3 engineering brief](LoomTrace-Engineering.pdf) still describes the unchanged experimental reader and core comparison method.
+
+## Explore the 86-lead demo
+
+Open **LoomTrace-Workshop.html** in a modern browser. No server, login or installation is needed for the demo. If a preview disables scripts, download and open the file locally. The program makes no network requests and does not retain captures after closing unless you download them.
 
 1. In **Mixed faults**, use **Held only**. Inspect B001, B004 and B006 for a shared path, changed observation and borderline external meter reading. Blank assignments are deliberate.
 2. Click the seventh bar, B007. The two contacts B007 and B087 share a lead in this fictional sample. A reference with an identical group lets both rows point to the same terminal. There are 86 leads and 87 contacts in this example.
@@ -54,6 +60,7 @@ Exit 1 from the review command above is expected. It means the report contains h
 python3 build.py
 node tests/logic.cjs
 node tests/desk.cjs
+node tests/sheet.cjs
 node tests/trials.cjs
 python3 tests/bench.py
 python3 tests/electrical.py

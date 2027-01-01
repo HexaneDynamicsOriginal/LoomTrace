@@ -9,6 +9,8 @@ Ideal observations only. No hardware or Chiron measurements.
 Independent-key example held both swapped channels. Document import and rejection tests passed.
 Blind scoring: correct, wrong, overconfident and all-held capture cases passed.
 Offline bundle logic: demo, holds, search controls, 513 contacts, diagram, CSV, print data, check attachment, save, document and rejection checks passed (DOM stubs only).
+Offline bundle: worksheet dialog, file and pasted cells, rechecks, empty search, confirmation and save/reopen decisions passed with DOM stubs.
+Worksheets: CSV, TSV, BOM, quoted cells, padded rows and shuffled contacts agree. 29 invalid changes and incomplete templates rejected. Sizes 1, 8, 86, 512 passed.
 Blind trial generator and scorer: 46 synthetic trials, 304 assignments and 64 holds. Wrong fault shape, missing data, wrong ID, demo, audit and board change flagged.
 MicroPython source on mock GPIO: input-only configuration and mask 0x8041 verified.
 Virtual boards: 1, channels: 8: challenge, serial framing, 3 passes and decoder agreed.
