@@ -1,0 +1,41 @@
+1,000 clean 86-lead shuffles. All 86,000 simulated pairings correct.
+86 opens, 258 single-visit dropouts and 3,655 two-lead bridges. Exactly the affected contacts held.
+60 size/case combinations. Max demo 512 leads and 513 contacts, three passes.
+Group-wide holds, shuffled row order, meter boundaries, blank exports and 18 bad references or malformed inputs passed.
+LT13.1 conversion: clean pair accepted, unresolved capture rejected.
+Negative control: 100 persistent two-label swaps yielded 200 wrong candidates with zero holds. Physical audit required.
+100 of 100 same swaps held both leads when the independent check included a swapped contact. Checking an unaffected one missed all 100.
+Ideal observations only. No hardware or Chiron measurements.
+Independent-key example held both swapped channels. Document import and rejection tests passed.
+Blind scoring: correct, wrong, overconfident and all-held capture cases passed.
+Offline bundle logic: demo, holds, search controls, 513 contacts, diagram, CSV, print data, check attachment, save, document and rejection checks passed (DOM stubs only).
+Blind trial generator and scorer: 46 synthetic trials, 304 assignments and 64 holds. Wrong fault shape, missing data, wrong ID, demo, audit and board change flagged.
+MicroPython source on mock GPIO: input-only configuration and mask 0x8041 verified.
+Virtual boards: 1, channels: 8: challenge, serial framing, 3 passes and decoder agreed.
+Virtual boards: 1, channels: 16: challenge, serial framing, 3 passes and decoder agreed.
+Virtual boards: 6, channels: 86: challenge, serial framing, 3 passes and decoder agreed.
+Virtual boards: 16, channels: 256: challenge, serial framing, 3 passes and decoder agreed.
+Stale token, unstable input, duplicate/changed ID, unused channel, idle fault and too many hits rejected.
+CSV interchange and ideal reflection-distance interval passed. No physical timing or resistances measured.
+Capture CLI with simulated serial port: fixture, distinct trial ID, 24-event log and overwrite protection passed.
+Exported KiCad netlist agrees with 16 RP2040 channels, tip, common and 20 unused right contacts.
+Ideal 3.3 V,  1 simultaneous inputs, 50k pulls, +1% series: 0.128 V
+Ideal 3.3 V,  2 simultaneous inputs, 50k pulls, +1% series: 0.189 V
+Ideal 3.3 V,  4 simultaneous inputs, 50k pulls, +1% series: 0.303 V
+Ideal 3.3 V,  8 simultaneous inputs, 50k pulls, +1% series: 0.508 V
+Ideal 3.3 V, 16 simultaneous inputs, 50k pulls, +1% series: 0.844 V
+Even 1 kOhm extra series resistance can still read low. This is not a resistance meter.
+{
+  "source": "demo",
+  "id": "Trial-8",
+  "totals": {
+    "correct": 8,
+    "wrong": 0,
+    "expectedHolds": 0,
+    "unexpectedHolds": 0
+  },
+  "coverage": 1,
+  "precision": 1,
+  "errors": [],
+  "match": true
+}

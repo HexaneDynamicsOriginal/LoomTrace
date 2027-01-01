@@ -1,0 +1,10 @@
+{
+  "format": "LT-AUDIT",
+  "source": "demo",
+  "id": "Example-clean-14",
+  "spec": "BENCH-8",
+  "revision": "A",
+  "view": "mating",
+  "record": "Demo-spot-check",
+  "pairs": [["B002", "A005"]]
+}

@@ -1,0 +1,9 @@
+Reference,Item,Per_module,Spec,Low_INR_per_module,High_INR_per_module,Basis
+U_EXT,Pico H,1,Original RP2040 with headers SC0917,514,514,Planning anchor from Robu category listing
+J1 J2,Female socket strips,2,1x20 straight 2.54 mm through-hole matched height,20,60,Allowance
+J3,Signal header,1,1x16 straight 2.54 mm through-hole,5,15,Allowance
+J4 J5,Tip and ground header,2,1x1 and 1x2 straight 2.54 mm through-hole,3,10,Allowance
+R1-R17,Axial metal film,17,1k 1 percent 0.125 W DIN0204 3.6 x 1.6 mm body 7.62 mm pitch,17,51,Allowance
+PCB,LT16 rev A,1,56 x 66 mm 2-layer FR4 1.6 mm design review before any order,100,350,Estimated share of small batch
+EXT1,Micro USB data cable,1,Known good USB data cable,50,150,Allowance
+EXT2,Fixture jumpers and labels,1 set,16 short leads and passive tip,70,200,Allowance
